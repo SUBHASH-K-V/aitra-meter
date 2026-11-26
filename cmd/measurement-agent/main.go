@@ -20,6 +20,7 @@ import (
 	// Import providers to trigger their init() registration.
 	_ "github.com/aitra-ai/aitra-meter/internal/provider/energy/amd"
 	_ "github.com/aitra-ai/aitra-meter/internal/provider/energy/dcgm"
+	_ "github.com/aitra-ai/aitra-meter/internal/provider/energy/gaudi"
 	_ "github.com/aitra-ai/aitra-meter/internal/provider/energy/kepler"
 	_ "github.com/aitra-ai/aitra-meter/internal/provider/energy/zeus"
 	_ "github.com/aitra-ai/aitra-meter/internal/provider/inference/genericprometheus"
@@ -27,7 +28,7 @@ import (
 )
 
 func main() {
-	energyType := flag.String("energy-provider", "nvml", "Energy provider: nvml | amd | zeus | dcgm | kepler")
+	energyType := flag.String("energy-provider", "nvml", "Energy provider: nvml | amd | gaudi | zeus | dcgm | kepler")
 	inferenceType := flag.String("inference-provider", "vllm", "Inference provider: vllm | generic-prometheus")
 	aggregatorAddr := flag.String("aggregator", "aitra-meter-aggregation:9091", "Aggregation service gRPC address")
 	nodeName := flag.String("node", "", "Kubernetes node name (defaults to NODE_NAME env var)")

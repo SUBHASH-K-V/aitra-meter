@@ -54,6 +54,10 @@ measurementAgent:
   #         present on any node running the AMD GPU operator or a manual ROCm
   #         installation. No additional installation required.
   #
+  # gaudi — Intel Gaudi 2 and Gaudi 3 accelerators.
+  #         Reads power and energy from Habana sysfs (/sys/class/habanalabs/)
+  #         with automatic fallback to hl-smi. Pure Go, no CGO required.
+  #
   # Inference providers: vllm (default) | generic-prometheus
   energyProvider:
     type: nvml
