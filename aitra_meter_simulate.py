@@ -14,14 +14,16 @@ Or with a static fallback (no credentials needed):
     python3 aitra_meter_simulate.py gpu_scenarios.csv --fallback-gco2 400
 """
 
-import csv
-import sys
-import os
 import argparse
-import urllib.request
-import urllib.error
 import base64
+import csv
+import datetime
 import json
+import os
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
 
 # ── WattTime helpers ────────────────────────────────────────────────────────
 
@@ -35,7 +37,12 @@ def watttime_login(username, password):
         return json.load(r)["token"]
 
 def watttime_fetch(token, region):
-    url = f"https://api.watttime.org/v3/forecast?region={region}&signal_type=co2_moer&horizon_hours=0"
+    params = urllib.parse.urlencode({
+        "region": region,
+        "signal_type": "co2_moer",
+        "horizon_hours": "0",
+    })
+    url = f"https://api.watttime.org/v3/forecast?{params}"
     req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"})
     with urllib.request.urlopen(req, timeout=10) as r:
         data = json.load(r)
@@ -56,14 +63,14 @@ def get_live_carbon(username, password, region):
 def calc_metrics(gpu_power_w, tokens_per_sec, cost_per_kwh, gco2_per_kwh):
     j_per_token          = gpu_power_w / tokens_per_sec
     tokens_per_joule     = 1.0 / j_per_token
-    energy_1m_kj         = j_per_token * 1_000_000 / 1000
+    energy_1m_j          = j_per_token * 1_000_000
     co2_per_token        = j_per_token * gco2_per_kwh / 3_600_000
     co2_per_1m_tokens_g  = co2_per_token * 1_000_000
     cost_per_1m          = j_per_token * cost_per_kwh / 3_600_000 * 1_000_000
     return {
         "aitra_j_per_token":                 j_per_token,
         "aitra_tokens_per_joule":            tokens_per_joule,
-        "aitra_model_energy_per_1m_tokens":  energy_1m_kj,
+        "aitra_model_energy_per_1m_tokens":  energy_1m_j,
         "aitra_co2_per_token_grams":         co2_per_token,
         "co2_per_1m_tokens_grams":           co2_per_1m_tokens_g,
         "aitra_cost_per_million_tokens_usd": cost_per_1m,
@@ -135,7 +142,7 @@ def main():
 
     print(SEP)
     print(f"\n  📡  Grid intensity: {gco2:.2f} gCO2/kWh  [{source}]")
-    print(f"  🕐  Timestamp: {__import__('datetime').datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')}\n")
+    print(f"  🕐  Timestamp: {datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}\n")
 
 if __name__ == "__main__":
     main()
